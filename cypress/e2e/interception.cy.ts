@@ -78,5 +78,26 @@ describe("Home Page", () => {
         cy.get('[data-cy="authors"]').contains("Martin Garrix").should("be.visible");
     });
 
-    // add at least 3 more tests here
+    it("intercepts and mocks API albums", () => {
+        cy.intercept("GET", "/api/albums", {
+            statusCode: 200,
+            body: [
+                {
+                    id: 1,
+                    name: "Hey World",
+                    release_date: 1741430092048,
+                    author_name: "Sebastian Yatra",
+                    author_id: 1
+                }
+            ]
+        }).as("getApiAlbums");
+
+        cy.visit("/");
+
+        cy.contains("Loading").should("be.visible");
+
+        cy.wait("@getApiAlbums");
+
+        cy.contains("Loading").should("not.exist");
+    });
 });
